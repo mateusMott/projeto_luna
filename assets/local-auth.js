@@ -3,7 +3,7 @@
   const ACCOUNTS='luna-profiles-v1', SESSION='luna-session-v1';
   const encoder=new TextEncoder(),decoder=new TextDecoder();
   const base=new URL('../',document.currentScript.src);
-  const encode=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
+  const encode=bytes=>{const input=new Uint8Array(bytes);let binary='';for(let i=0;i<input.length;i+=8192)binary+=String.fromCharCode(...input.subarray(i,i+8192));return btoa(binary)};
   const decode=value=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
   const profiles=()=>{const items=JSON.parse(localStorage.getItem(ACCOUNTS)||'[]');if(!Array.isArray(items))throw Error('Lista de perfis inválida.');return items};
   const normalized=name=>name.trim().normalize('NFKC').toLocaleLowerCase('pt-BR');
