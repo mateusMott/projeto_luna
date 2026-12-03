@@ -17,3 +17,7 @@ body,button,input,select,textarea{font-family:DM,Arial,sans-serif}
 html,body{background-color:var(--bg);overscroll-behavior-y:none}
 .app{background-color:var(--bg);overscroll-behavior-y:none}
 .notes,.scroll,.home-scroll,.proof-panel,.format-menu,.trash-list,.codeblock pre{overscroll-behavior:contain}
+
+/* Título descritivo acima do código; cores herdadas do tema atual. */
+.codehead .code-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.35}
+.codehead .code-language{margin-left:auto;font-size:10px;font-weight:400;color:var(--muted)}
