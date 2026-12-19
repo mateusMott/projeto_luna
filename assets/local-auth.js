@@ -104,10 +104,11 @@
     });
   }
 
-  async function getVault(account) {
+  async function getVault(key, index) {
     const db = await openVaults();
     return new Promise((resolve, reject) => {
-      const request = db.transaction('vaults').objectStore('vaults').get(account);
+      const store = db.transaction('vaults').objectStore('vaults');
+      const request = (index ? store.index(index) : store).get(key);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -150,9 +151,6 @@
     const { legacyId, legacyPassword, previousPassword } = options;
     const existing = await getVault(account);
     if (existing) {
-      if (legacyId && legacyId !== existing.id) {
-        throw Error('Esta conta já tem um espaço neste navegador. Use Importar dentro do Luna para adicionar um backup.');
-      }
       try {
         return { vault: existing, key: await unwrapVaultKey(existing, password) };
       } catch {
@@ -229,6 +227,13 @@
     const account = project.url + '/' + user.id;
     const { vault, key } = await openAccountVault(account, password, options);
     const saved = { account, id: vault.id, email: user.email, key: encode(await crypto.subtle.exportKey('raw', key)) };
+    if (options.legacyId && options.legacyId !== vault.id) {
+      if (await getVault(options.legacyId, 'profileId')) {
+        throw Error('Esse perfil antigo já está vinculado a outra conta neste navegador.');
+      }
+      const legacy = await unlockLegacy(options.legacyId, options.legacyPassword);
+      saved.recovery = { id: options.legacyId, key: encode(await crypto.subtle.exportKey('raw', legacy.key)) };
+    }
     sessionStorage.setItem(SESSION, JSON.stringify(saved));
     location.assign(new URL('app/', base));
   }
@@ -258,6 +263,52 @@
   async function resendConfirmation(email) {
     const endpoint = 'resend?' + new URLSearchParams({ redirect_to: base.href });
     await requestAuth(endpoint, { email: email.trim().toLowerCase(), type: 'signup' });
+  }
+
+  function readLegacyRecord(id) {
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open('luna-profile-db-' + id);
+      let missing = false;
+      open.onupgradeneeded = () => {
+        missing = true;
+        open.transaction.abort();
+      };
+      open.onerror = () => {
+        if (missing) resolve(null);
+        else reject(open.error);
+      };
+      open.onblocked = () => reject(Error('Feche as outras abas do Luna antes de recuperar as notas antigas.'));
+      open.onsuccess = () => {
+        const db = open.result;
+        try {
+          const tx = db.transaction('records');
+          const request = tx.objectStore('records').get('luna-profile-state-v1');
+          tx.oncomplete = () => { db.close(); resolve(request.result ?? null); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+        } catch (error) {
+          db.close();
+          reject(error);
+        }
+      };
+    });
+  }
+
+  async function readLegacyRecovery() {
+    if (!hasSession() || !session.recovery) return null;
+    const { id, key } = session.recovery;
+    if (await getVault(id, 'profileId')) {
+      throw Error('Esse perfil antigo já está vinculado a outra conta neste navegador.');
+    }
+    const record = await readLegacyRecord(id);
+    if (!record) return { id, data: null };
+    if (record.data?.__lunaProfile !== 1) throw Error('As notas do perfil antigo estão em um formato desconhecido.');
+    return { id, data: await unseal(record.data, await importKey(decode(key)), id) };
+  }
+
+  function clearLegacyRecovery() {
+    if (!hasSession() || !session.recovery) return;
+    delete session.recovery;
+    sessionStorage.setItem(SESSION, JSON.stringify(session));
   }
 
   function hasSession() {
@@ -294,6 +345,8 @@
     register: (email, password, options) => authenticate(email, password, options, true),
     resendConfirmation,
     hasSession,
+    readLegacyRecovery,
+    clearLegacyRecovery,
     requireSession,
     signOut,
     async pack(data) {

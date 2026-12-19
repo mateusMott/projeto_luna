@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nynQSrP1Pc5TIwcDBqzm9wAZmBa8Cvpk+op9EzkCTkg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src blob:; frame-src about:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-M2tYQYara3+mVX6fPzCE/KrC9S7aRDl9sajyDViTQNg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src blob:; frame-src about:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="../assets/local-auth.js"></script>
 <title>Luna — seu espaço para escrever</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%2323211e%22/%3E%3Cpath%20d%3D%22M7%2026%2021%2012M10%2022C5%2011%2020%203%2025%206s-1%2018-12%2017M15%2018h7%22%20fill%3D%22none%22%20stroke%3D%22%23d0ad69%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -651,12 +651,69 @@ image(){if(!current())return;modal('<h2>Uma imagem para sua ideia</h2><p>Envie u
 help(){modal('<h2>Seu espaço para escrever</h2><p><b>Revisão:</b> Ctrl+Alt+X (ou A✓ na barra) abre sugestões de ortografia e gramática. Corrigir aplica a alternativa escolhida; Ignorar retira os sublinhados desse termo ou trecho nesta nota. Use “Rever termos ignorados” para reativá-los. A revisão funciona offline, com dicionário pt-BR e regras gramaticais básicas.</p><p><b>Atalhos:</b> Ctrl/Cmd+B, I e U formatam o texto. Ctrl/Cmd+Z desfaz. Ctrl/Cmd+K abre a busca.</p><p>No início de um parágrafo, digite <b>#</b>, <b>##</b>, <b>###</b>, <b>-</b>, <b>1.</b>, <b>&gt;</b> ou <b>[]</b> e espaço para criar títulos, listas, citações e tarefas. Dê um clique duplo em um bloco de código para editá-lo.</p><p>Clique no ícone ao lado do título de uma nota para escolher uma foto ou emoji. A escolha também vale para subnotas, é salva nos backups e fica protegida pelo PIN.</p><p>O + ao lado de NOTAS cria uma nota principal; o + da nota cria uma subnota. Use a seta para expandir ou recolher. Baixar exporta somente a nota escolhida. Excluir move a nota e todas as suas subnotas para a Lixeira (botão no rodapé da lista), de onde você restaura a árvore inteira ou apaga de vez. Sans, Serif e Mono mudam a fonte de leitura de todas as notas.</p><p>O cadeado protege uma nota e todas as suas subnotas com um PIN (6 a 12 números, rápido) ou uma senha (10+ caracteres com letras e números, mais forte). Dá para trocar de um para o outro pelo cadeado. O acesso é temporário: termina ao sair para a página inicial ou outra nota principal, ou após o tempo de inatividade definido no botão de escudo, que também permite bloquear na hora e ocultar a tela ao trocar de aba. Ocultar só cobre a tela; bloquear descarta o conteúdo aberto. Ao trancar, escreva um complemento (do que se trata a nota e qual senha procurar): ele aparece na lista mesmo trancada, então nunca coloque o PIN, a senha ou dados sensíveis nele. Para remover a proteção permanentemente, clique no cadeado, escolha Destrancar e confirme o PIN. Backups novos preservam a criptografia. O botão de chave abre o gerenciador com sua senha mestra: configure-o para guardar automaticamente senhas e PINs novos ou alterados. Para notas antigas, abra a nota com o segredo atual ou use Cadastrar senha no gerenciador. Cada olhinho revela apenas a senha ou PIN daquela nota. A senha mestra não pode ser recuperada.</p><p><b>Importante:</b> notas são salvas no IndexedDB deste navegador, não dentro deste HTML. O rodapé informa se o navegador concedeu proteção contra remoção automática; ainda assim, faça backups JSON regularmente. Se outra aba salvar, esta aba recarrega automaticamente quando não há alterações pendentes; caso contrário, exporte um backup ou escolha recarregar. Mover o HTML, trocar de navegador ou limpar os dados pode tornar as notas inacessíveis. Importar um backup adiciona cópias sem substituir notas existentes.</p><p>Esta versão é independente e não importa automaticamente notas do Base44. Para editar o aplicativo, abra este HTML em um editor de código.</p><div class="buttons"><button class="primary" data-close>Entendi</button></div>')}
 };
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>actions[b.dataset.action]?.());
-$('#restore-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let previousState=null,persistenceFailed=false;const wasInert=$('#app').inert;try{
- if(f.size>30*1024*1024)throw Error();const data=JSON.parse(await f.text());validateImportedNotes(data.notes);
- const ids=new Map(data.notes.map(n=>[n.id,uid()]));const imported=data.notes.map(n=>{const base={id:ids.get(n.id),parentId:ids.get(n.parentId)||null,collapsed:!!n.collapsed,favorite:!!n.favorite,symbol:cleanNoteSymbol(n.symbol),reviewIgnored:Array.isArray(n.reviewIgnored)?n.reviewIgnored.filter(x=>typeof x==='string').slice(0,10000):[],title:n.title||'',folder:typeof n.folder==='string'?n.folder:'',content:sanitize(n.content),updated:Date.now()};return n.vault?lockedPlaceholder({...base,lockHint:n.lockHint},n.vault):base});
- normalizeHierarchy(imported);for(const n of imported)if(n.parentId&&imported.find(x=>x.id===n.parentId)?.vault)throw Error();
- const importedTrash=importTrash(data.trash,ids,imported);flushCapture();previousState=structuredClone(state);$('#app').inert=true;const managerMessage=importPinManager(data,ids);state.notes.push(...imported);state.trash.push(...importedTrash);const disk=await save();if(!disk){state=previousState;persistenceFailed=true;renderNotes();renderHome();throw Error('Persistência indisponível')}showHome();toast(imported.length+' notas importadas'+(importedTrash.length?' e '+importedTrash.length+(importedTrash.length>1?' itens na lixeira':' item na lixeira'):'')+'. Notas protegidas exigem o PIN ou a senha original.'+managerMessage);
- }catch(error){if(persistenceFailed)toast('A importação foi cancelada: não foi possível salvar no armazenamento. Nenhuma nota importada foi mantida. Libere espaço ou faça um backup e tente novamente.');else toast('Não foi possível importar. Use um backup válido do Luna (até 30 MB).')}finally{$('#app').inert=wasInert;e.target.value=''}};
+async function restoreBackupData(data, recoveredProfile) {
+ validateImportedNotes(data.notes);
+ const ids=new Map(data.notes.map(n=>[n.id,uid()]));
+ const imported=data.notes.map(n=>{
+  const base={id:ids.get(n.id),parentId:ids.get(n.parentId)||null,collapsed:!!n.collapsed,favorite:!!n.favorite,symbol:cleanNoteSymbol(n.symbol),reviewIgnored:Array.isArray(n.reviewIgnored)?n.reviewIgnored.filter(x=>typeof x==='string').slice(0,10000):[],title:n.title||'',folder:typeof n.folder==='string'?n.folder:'',content:sanitize(n.content),updated:Date.now()};
+  return n.vault?lockedPlaceholder({...base,lockHint:n.lockHint},n.vault):base;
+ });
+ normalizeHierarchy(imported);
+ for(const n of imported)if(n.parentId&&imported.find(x=>x.id===n.parentId)?.vault)throw Error();
+ const importedTrash=importTrash(data.trash,ids,imported);
+ flushCapture();
+ const previous=structuredClone(state);
+ const managerMessage=importPinManager(data,ids);
+ state.notes.push(...imported);
+ state.trash.push(...importedTrash);
+ if(recoveredProfile)state.recoveredProfiles=[...(state.recoveredProfiles||[]),recoveredProfile];
+ if(!await save()){
+  state=previous;
+  throw Object.assign(Error('Não foi possível salvar as notas recuperadas. Libere espaço ou faça um backup e tente novamente.'),{code:'import_save_failed'});
+ }
+ return {notes:imported.length,trash:importedTrash.length,managerMessage};
+}
+$('#restore-file').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ const app=$('#app'),wasInert=app.inert;
+ app.inert=true;
+ try{
+  if(f.size>30*1024*1024)throw Error();
+  const {notes,trash,managerMessage}=await restoreBackupData(JSON.parse(await f.text()));
+  showHome();
+  toast(notes+' notas importadas'+(trash?' e '+trash+(trash>1?' itens na lixeira':' item na lixeira'):'')+'. Notas protegidas exigem o PIN ou a senha original.'+managerMessage);
+ }catch(error){
+  if(error.code==='import_save_failed'){
+   renderNotes();
+   renderHome();
+   toast('A importação foi cancelada: não foi possível salvar no armazenamento. Nenhuma nota importada foi mantida. Libere espaço ou faça um backup e tente novamente.');
+  }else toast('Não foi possível importar. Use um backup válido do Luna (até 30 MB).');
+ }finally{
+  app.inert=wasInert;
+  e.target.value='';
+ }
+};
+async function recoverLegacyNotes(){
+ try{
+  const recovery=await LunaAuth.readLegacyRecovery?.();
+  if(!recovery)return;
+  if(Array.isArray(state.recoveredProfiles)&&state.recoveredProfiles.includes(recovery.id)){
+   toast('As notas desse perfil antigo já foram recuperadas.');
+   return;
+  }
+  if(!recovery.data){
+   toast('Não encontrei notas salvas nesse perfil. Tente o perfil ou navegador usado antes da mudança.');
+   return;
+  }
+  const {notes,managerMessage}=await restoreBackupData(recovery.data,recovery.id);
+  toast((notes===1?'1 nota recuperada.':notes+' notas recuperadas.')+managerMessage);
+ }catch(error){
+  toast(error.code==='import_save_failed'?error.message:'Não foi possível recuperar suas notas. Saia da conta e tente novamente neste navegador.');
+ }finally{
+  LunaAuth.clearLegacyRecovery?.();
+ }
+}
 const isApplePlatform=/Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent);$('#search-shortcut').textContent=isApplePlatform?'⌘K':'Ctrl K';
 document.addEventListener('keydown',e=>{if(!storageReady)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#app').classList.remove('focus');$('#app').classList.add('side-open');$('#search').focus()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)handleStorageConflict()});
@@ -989,7 +1046,7 @@ async function initializeApp(){
  $('#app').inert=true;if(!await LunaAuth.requireSession())return;await loadPersistentState();
  state.trash=Array.isArray(state.trash)?state.trash:[];state.settings=cleanSettings(state.settings);state.active=state.notes.some(n=>n.id===state.active)?state.active:state.notes[0]?.id;
  for(const n of state.notes){if(n.vault){if(!validVault(n.vault)){storageBlocked=true;toast('Proteção inválida encontrada. Preserve um backup e não altere os dados.')}Object.assign(n,lockedPlaceholder(n,n.vault))}}
- normalizeHierarchy(state.notes);normalizeTrashState();storageReady=true;document.documentElement.dataset.theme=state.theme==='light'?'light':'dark';applyFont();if(purgeExpiredTrash())save();$('#app').inert=false;routeFromHash();syncFormatPickers();requestStoragePersistence();
+ normalizeHierarchy(state.notes);normalizeTrashState();storageReady=true;document.documentElement.dataset.theme=state.theme==='light'?'light':'dark';applyFont();if(purgeExpiredTrash())save();await recoverLegacyNotes();$('#app').inert=false;routeFromHash();syncFormatPickers();requestStoragePersistence();
 }
 initializeApp();
 </script>
