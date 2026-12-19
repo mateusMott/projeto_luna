@@ -11,11 +11,11 @@ As notas são armazenadas no IndexedDB do aparelho, em um espaço separado para 
 ## Manter as notas de um perfil local
 
 1. No navegador onde estão as notas, crie sua conta e confirme o e-mail, se solicitado.
-2. Ao entrar na conta pela primeira vez nesse navegador, abra **Já tenho notas neste navegador** antes de enviar o formulário.
+2. Na tela de login desse navegador, abra **Já tenho notas neste navegador** antes de enviar o formulário.
 3. Selecione seu perfil antigo e informe a senha dele. A senha antiga é validada localmente. Depois da vinculação, basta entrar com o e-mail e a senha da conta.
 4. Se você já tem um backup, também pode restaurá-lo usando **Importar**. Quando possível, faça um backup dos perfis antigos antes da atualização, principalmente se você usa mais de um perfil no mesmo navegador.
 
-A vinculação preserva a base de notas do perfil antigo. Se as notas estão em outra URL, exporte o backup lá e importe-o no endereço atual. Os backups preservam a criptografia das notas protegidas e podem conter as demais notas em texto puro. Limpar os dados do navegador remove suas cópias locais.
+No primeiro acesso, a vinculação preserva a base de notas do perfil antigo. Se a conta já tem notas nesse navegador, o Luna importa as notas antigas junto às atuais e evita importar o mesmo perfil duas vezes. Se as notas estão em outra URL, exporte o backup lá e importe-o no endereço atual. Os backups preservam a criptografia das notas protegidas e podem conter as demais notas em texto puro. Limpar os dados do navegador remove suas cópias locais.
 
 ## Senhas das notas
 
