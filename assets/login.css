@@ -9,3 +9,9 @@
 @media(max-width:370px){.shell{padding:0 18px}.top-note{letter-spacing:.8px}h1{font-size:60px}.login-card{padding:28px 23px}.signin{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 #local-login label{display:block;color:#626c55;font-size:11px;margin:13px 0 6px}#local-login input{display:block;width:100%;padding:12px;border:1px solid #a2a88e77;border-radius:4px;background:#fff6;color:#293224;font:13px DM,Arial,sans-serif}#local-login input:focus-visible{outline:2px solid #7d895f;outline-offset:2px}#local-login .signin{margin-top:23px;cursor:pointer}#switch-mode{display:block;width:100%;margin-top:13px;background:transparent;border:0;color:#606d4e;font-size:11px;padding:6px}.login-card{padding-top:34px}.card-mark{position:absolute;top:25px;right:32px;margin:0;width:34px;height:34px}.login-card h2{margin-top:26px}.card-description{margin-bottom:10px}.signin-note{min-height:32px;margin-bottom:16px}.local-reminder{font-size:10px;color:#737b66;line-height:1.7;margin:14px 0 0}.login-card .card-foot{margin-top:20px}#repeat-row[hidden]{display:none}
+
+#migration-row{margin-top:13px}
+#migration-row summary{color:#526044;cursor:pointer;font-size:12px}
+#local-login select{display:block;width:100%;padding:12px;border:1px solid #a2a88e77;border-radius:4px;background:#fff6;color:#293224;font:13px DM,Arial,sans-serif}
+#local-login select:focus-visible{outline:2px solid #7d895f;outline-offset:2px}
+#local-login :disabled,#switch-mode:disabled{cursor:default;opacity:.65}

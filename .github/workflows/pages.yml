@@ -18,6 +18,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validar e preparar autenticação online
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          require('./assets/auth-config.js');
+          const project = globalThis.LunaAuthConfig;
+          if (!project) throw new Error('Configure a URL e a chave publicável do Supabase em assets/auth-config.js.');
+          const page = 'index.html';
+          const html = fs.readFileSync(page, 'utf8');
+          const policy = "connect-src 'none'";
+          if (!html.includes(policy)) throw new Error('A diretiva connect-src da página de login mudou.');
+          fs.writeFileSync(page, html.replace(policy, 'connect-src ' + project.url));
+          NODE
       - uses: actions/configure-pages@v5
         with:
           enablement: true

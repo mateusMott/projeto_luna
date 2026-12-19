@@ -1,39 +1,40 @@
 # Luna — seu espaço para escrever
 
-Aplicação estática em português com notas, subnotas, modelos, favoritos, revisão offline, lixeira, backup, proteção de notas e gerenciador de senhas. Acesso por perfil local com senha, sem conta do ChatGPT ou serviço externo.
+Aplicação em português com notas, subnotas, modelos, favoritos, revisão offline, lixeira, backup, proteção de notas e gerenciador de senhas. O Supabase Auth autentica as contas por e-mail e senha. O site é servido pelo GitHub Pages.
 
 ## Acessar
 
-Após a ativação e a publicação do GitHub Pages:
+Abra [Luna](https://mateusmott.github.io/projeto_luna/), escolha **Criar uma conta** e confirme o endereço se receber um e-mail de confirmação. Use o mesmo e-mail e senha em cada aparelho. O cadastro é único e sair de um aparelho encerra somente aquela sessão.
 
-**https://mateusmott.github.io/projeto_luna/**
+As notas são armazenadas no IndexedDB do aparelho, em um espaço separado para cada conta. Use **Backup** e **Importar** para levar as notas a outro dispositivo. O Supabase recebe as credenciais para autenticação. A senha protege a chave das notas locais com PBKDF2-SHA256 (600.000 iterações), e o navegador criptografa as notas com AES-256-GCM. A chave da sessão fica no sessionStorage da aba até sair ou fechar a aba. Guarde um backup antes de alterar a senha da conta. Ao entrar com a nova senha pela primeira vez num navegador que já tem notas, o Luna pede a senha anterior para abrir e atualizar a chave desse espaço.
 
-Escolha **Criar um perfil neste navegador**. Cada pessoa cria seu próprio perfil e senha. Os perfis e as notas ficam apenas no navegador e dispositivo usados. Não existem contas online, sincronização entre dispositivos nem recuperação de senha.
+## Manter as notas de um perfil local
 
-A senha do perfil deriva uma chave com PBKDF2-SHA256 (600.000 iterações). As notas são armazenadas no IndexedDB criptografadas com AES-256-GCM, em um banco separado para cada perfil. A senha não é persistida. A chave da sessão fica no sessionStorage da aba até sair ou encerrar a aba. O nome do perfil e os metadados de criptografia ficam no localStorage. O código público do repositório não contém as notas dos usuários.
+1. No navegador onde estão as notas, crie sua conta e confirme o e-mail, se solicitado.
+2. Ao entrar na conta pela primeira vez nesse navegador, abra **Já tenho notas neste navegador** antes de enviar o formulário.
+3. Selecione seu perfil antigo e informe a senha dele. A senha antiga é validada localmente. Depois da vinculação, basta entrar com o e-mail e a senha da conta.
+4. Se você já tem um backup, também pode restaurá-lo usando **Importar**. Quando possível, faça um backup dos perfis antigos antes da atualização, principalmente se você usa mais de um perfil no mesmo navegador.
+
+A vinculação preserva a base de notas do perfil antigo. Se as notas estão em outra URL, exporte o backup lá e importe-o no endereço atual. Os backups preservam a criptografia das notas protegidas e podem conter as demais notas em texto puro. Limpar os dados do navegador remove suas cópias locais.
 
 ## Senhas das notas
 
-A senha do perfil é diferente da senha mestra do gerenciador. O gerenciador guarda PINs e senhas alfanuméricas, criptografados com AES-GCM e RSA-OAEP, sob a senha mestra. A proteção de notas usa PBKDF2 e AES-GCM e preserva os formatos antigos.
+A senha da conta é diferente da senha mestra do gerenciador. O gerenciador guarda PINs e senhas alfanuméricas, criptografados com AES-GCM e RSA-OAEP, sob a senha mestra. A proteção de notas usa PBKDF2 e AES-GCM e preserva os formatos antigos.
 
-Notas protegidas **antes da criação da senha mestra** também podem entrar no gerenciador: depois de criar a senha mestra, use **Cadastrar senhas antigas**. O assistente pede a senha atual de cada nota e a verifica antes de guardar. Abrir uma nota com sua senha atual também a cadastra, caso o gerenciador esteja configurado. Não é possível descobrir ou recuperar uma senha antiga desconhecida a partir da nota criptografada.
+Notas protegidas **antes da criação da senha mestra** também podem entrar no gerenciador. Depois de criar a senha mestra, use **Cadastrar senhas antigas**. O assistente pede a senha atual de cada nota e a verifica antes de guardar. Abrir uma nota com sua senha atual também a cadastra, caso o gerenciador esteja configurado. Não é possível recuperar uma senha antiga desconhecida a partir da nota criptografada.
 
-## Migrar da versão anterior
+## Configurar autenticação e publicar
 
-1. Abra a versão anterior no navegador onde suas notas estão.
-2. Use **Backup** e guarde o JSON.
-3. Neste site, crie seu perfil local, entre e use **Importar**.
-4. Se o backup incluir o gerenciador, use a senha mestra dele. Caso contrário, configure uma senha mestra e cadastre os segredos antigos.
+1. Crie ou abra um projeto Supabase dedicado ao Luna. Em **Authentication**, habilite o provedor **Email** e o cadastro. Configure a senha mínima com pelo menos 10 caracteres e mantenha a confirmação de e-mail ativa.
+2. Em **Authentication → URL Configuration**, defina **Site URL** como `https://mateusmott.github.io/projeto_luna/` e adicione esse mesmo endereço às URLs de redirecionamento. Configure [SMTP próprio](https://supabase.com/docs/guides/auth/auth-smtp) para confirmar endereços de usuários fora da equipe do projeto. O serviço de e-mail padrão do Supabase atende apenas aos membros da equipe.
+3. Preencha `url` e `publishableKey` em `assets/auth-config.js` com a URL do projeto e a chave publicável `sb_publishable_…`. Use somente a chave publicável no código do site.
+4. Integre a alteração à branch `main`. O workflow `.github/workflows/pages.yml` valida a configuração, libera na CSP somente a origem Supabase selecionada e publica no GitHub Pages. Se o Pages precisar ser configurado, abra **Settings → Pages → Build and deployment → Source → GitHub Actions** e execute novamente **Publicar Luna no GitHub Pages** em Actions.
 
-O GitHub Pages usa uma origem diferente do site anterior: as notas não migram automaticamente. Guarde seus backups fora do navegador. Os backups preservam a criptografia das notas protegidas, mas podem conter as notas sem proteção em texto puro. Limpar os dados do navegador remove seus perfis e notas locais.
-
-## Publicar
-
-O workflow `.github/workflows/pages.yml` publica a branch `main` no GitHub Pages. Na primeira publicação, caso o GitHub peça a ativação manual, abra **Settings → Pages → Build and deployment → Source → GitHub Actions** e execute novamente o workflow **Publicar Luna no GitHub Pages** em Actions. O workflow solicita somente permissões de leitura do conteúdo e publicação no Pages.
+A publicação para antes de enviar uma versão sem configuração válida. As contas pertencem ao projeto Supabase selecionado. Preserve esse projeto ao atualizar o site.
 
 ## Desenvolver
 
-Não há etapa de build ou dependências de runtime. Sirva a raiz por HTTP local, por exemplo:
+Para testar o login localmente com um projeto de testes, preencha a configuração e substitua, na sua cópia de `index.html`, `connect-src 'none'` por `connect-src https://SEU-PROJETO.supabase.co`. Adicione a URL local às URLs de redirecionamento autorizadas no Supabase e sirva a raiz por HTTP:
 
 ```sh
 python3 -m http.server 8000
@@ -41,11 +42,10 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000/`. Em produção use HTTPS, necessário para as APIs de criptografia. Os caminhos relativos permitem servir tanto na raiz quanto em `/projeto_luna/`.
 
-- `index.html`: login e cadastro de perfis locais.
-- `app/index.html`: aplicação de notas.
-- `assets/local-auth.js`: criptografia de perfis e sessão local.
-- `assets/local-login.js`: interface de login/cadastro.
-- `assets/app-session.js`: saída segura da sessão.
-- `assets/cursor.js`: ponto branco e círculo com atraso, inclusive sobre janelas.
+- `index.html` e `assets/local-login.js` implementam login, cadastro e vinculação de perfis antigos.
+- `assets/auth-config.js` configura a origem e a chave publicável do Supabase.
+- `assets/local-auth.js` implementa autenticação e criptografia das notas locais.
+- `app/index.html` e `assets/app-session.js` cuidam das notas e da saída da sessão.
+- `assets/cursor.js` implementa o cursor personalizado.
 
-DM Sans e Cormorant Garamond são distribuídas sob SIL OFL; licenças em `assets/`. Dicionários e suas licenças permanecem incorporados no HTML da aplicação.
+DM Sans e Cormorant Garamond são distribuídas sob SIL OFL. As licenças estão em `assets/`. Dicionários e suas licenças são incorporados no HTML da aplicação.
