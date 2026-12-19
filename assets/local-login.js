@@ -3,6 +3,7 @@
 
   const form = document.querySelector('#local-login');
   const modeButton = document.querySelector('#switch-mode');
+  const resendButton = document.querySelector('#resend-confirmation');
   const email = document.querySelector('#account-email');
   const password = document.querySelector('#account-password');
   const repeat = document.querySelector('#account-repeat');
@@ -39,6 +40,7 @@
 
   function setMode(creating) {
     create = creating;
+    resendButton.hidden = true;
     repeatRow.hidden = !create;
     repeat.required = create;
     repeat.value = '';
@@ -57,17 +59,32 @@
     busy = value;
     for (const field of form.elements) field.disabled = busy;
     modeButton.disabled = busy;
+    resendButton.disabled = busy;
   }
 
   const callback = new URLSearchParams(location.hash.slice(1));
   if (callback.has('access_token') || callback.has('error_code')) {
     history.replaceState(null, '', location.pathname + location.search);
+    resendButton.hidden = !callback.has('error_code');
     message.textContent = callback.has('error_code')
       ? 'O link de confirmação não pôde ser usado.'
       : 'E-mail confirmado. Entre com seu e-mail e senha.';
   }
 
   modeButton.addEventListener('click', () => setMode(!create));
+  resendButton.addEventListener('click', async () => {
+    if (busy || !email.reportValidity()) return;
+    setBusy(true);
+    message.textContent = 'Solicitando um novo link de confirmação…';
+    try {
+      await LunaAuth.resendConfirmation(email.value);
+      message.textContent = 'Se o cadastro estiver pendente, confira o novo link no e-mail. Veja também a pasta de spam.';
+    } catch (error) {
+      message.textContent = error.message;
+    } finally {
+      setBusy(false);
+    }
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
@@ -90,10 +107,12 @@
       setMode(false);
       password.value = '';
       legacyPassword.value = '';
+      resendButton.hidden = false;
       message.textContent = 'Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha.';
     } catch (error) {
       if (create && error.accountCreated) setMode(false);
       message.textContent = error.message;
+      if (error.code === 'email_not_confirmed') resendButton.hidden = false;
       if (error.code === 'previous_password_required') {
         previousPasswordRow.hidden = false;
         previousPassword.required = true;

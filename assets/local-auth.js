@@ -213,7 +213,9 @@
     if (response.status === 429) throw Error('Muitas tentativas. Aguarde um pouco e tente novamente.');
     const code = data?.error_code || data?.code;
     if (code === 'email_address_not_authorized') throw Error('O serviço de e-mail ainda não envia confirmações para esse endereço.');
-    if (code === 'email_not_confirmed') throw Error('Confirme o e-mail do cadastro antes de entrar.');
+    if (code === 'email_not_confirmed') {
+      throw Object.assign(Error('Confirme o e-mail do cadastro antes de entrar.'), { code });
+    }
     if (code === 'invalid_credentials') throw Error('E-mail ou senha incorretos.');
     if (code === 'weak_password') throw Error('Escolha uma senha mais forte para criar a conta.');
     if (code === 'email_address_invalid') throw Error('Confira o endereço de e-mail.');
@@ -253,6 +255,11 @@
     return true;
   }
 
+  async function resendConfirmation(email) {
+    const endpoint = 'resend?' + new URLSearchParams({ redirect_to: base.href });
+    await requestAuth(endpoint, { email: email.trim().toLowerCase(), type: 'signup' });
+  }
+
   function hasSession() {
     return Boolean(session && sessionStorage.getItem(SESSION));
   }
@@ -285,6 +292,7 @@
     legacyProfiles: () => legacyProfiles().map(({ id, name }) => ({ id, name })),
     signIn: (email, password, options) => authenticate(email, password, options, false),
     register: (email, password, options) => authenticate(email, password, options, true),
+    resendConfirmation,
     hasSession,
     requireSession,
     signOut,
